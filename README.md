@@ -1,16 +1,45 @@
-# React + Vite
+# Free Scribe
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Free Scribe is a browser-based React application that records or uploads audio clips and converts them to text via the Whisper automatic speech recognition pipeline powered by `@xenova/transformers`. The transcription work happens inside a Web Worker so that the main UI thread remains responsive.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Record audio with the browser microphone or upload a file.
+- Stream transcription progress, partial results, and final captions back to the page.
+- Visual status indicators (loading/downloading/transcribing) while the worker processes audio.
+- Uses Whisper models (default `Xenova/whisper-tiny.en`) hosted on Hugging Face.
 
-## React Compiler
+## Getting started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Prerequisites: Node.js 18+ and npm.
 
-## Expanding the ESLint configuration
+```bash
+npm install
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Running locally
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173` (or the port Vite prints) to use the UI. The worker dynamically loads the model from Hugging Face, so be sure your network allows fetching from `https://huggingface.co/`.
+
+## Project structure highlights
+
+- `src/App.jsx` – main layout that switches between home, file upload, and transcription results states.
+- `src/components/FileDisplay.jsx` – handles audio input, form submission, and reset actions.
+- `src/components/Transcribing.jsx` – renders a progress indicator while the worker is busy.
+- `src/utils/whisper.worker.js` – initializes the Transformer pipeline inside a worker, handles downloads, chunk callbacks, and posts transcribed segments back to the UI.
+- `src/utils/presets.js` – shared message types/constants for worker/UI communication.
+
+## Notes
+
+- The worker is set to allow remote Hugging Face models; if you want to cache or ship models locally, adjust `env.allowRemoteModels`, `env.localModelPath`, or other settings in `src/utils/whisper.worker.js`.
+- The Web Worker uses streaming callbacks from `pipeline(..., chunk_callback, callback_function)` so partial transcriptions appear live.
+
+## Testing/helpful commands
+
+- `npm run dev` – start the dev server with hot reload.
+- `npm run build` – produce a production bundle via Vite.
+- `npm run lint` – run ESLint across the repo.
